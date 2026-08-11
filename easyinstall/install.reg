@@ -1,0 +1,11 @@
+Windows Registry Editor Version 5.00
+
+; 右键安装 APK（adb install -r -t）
+; 脚本固定路径: D:\tools\easyinstall\install.bat
+
+[HKEY_CLASSES_ROOT\SystemFileAssociations\.apk\shell\EasyInstall]
+@="用 ADB 安装 (-r -t)"
+"Icon"="cmd.exe,0"
+
+[HKEY_CLASSES_ROOT\SystemFileAssociations\.apk\shell\EasyInstall\command]
+@="\"D:\\tools\\easyinstall\\install.bat\" \"%1\""
