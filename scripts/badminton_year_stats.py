@@ -295,31 +295,14 @@ def main() -> None:
             }
         )
 
-    # --- Squad: 14 qualified + 2 wildcards ---
-    qualified = players[:14]
-    rest = players[14:]
+    # --- Squad: Top 10 qualified + 2 wildcards (promo); no tournament/prizes ---
+    QUALIFIED_N = 10
+    WILDCARD_N = 2
+    qualified = players[:QUALIFIED_N]
+    rest = players[QUALIFIED_N:]
     rest_sorted = sorted(rest, key=lambda p: (-recent_att[p], -attendance[p], p))
-    wildcards = rest_sorted[:2]
-    # If fewer than 16 total players, remaining WC slots open
-    open_wc_slots = max(0, 16 - (len(qualified) + len(wildcards)))
-    squad = qualified + wildcards
-    # pad open slots as placeholders
-    while len(squad) < 16:
-        squad.append(f"外卡待报名{len(squad) - 13}")
-
-    substitutes = rest_sorted[2:6]  # next up to 4
-
-    female = {p["name"] for p in player_rows if p["female_hint"]}
-
-    # Seed order = squad order (qualified by attendance, WC at end)
-    seeds1 = list(squad)
-    # Rotate seeds for match 2: start from index 4
-    seeds2 = seeds1[4:] + seeds1[:4]
-
-    red1, blue1 = snake_teams(seeds1)
-    red2, blue2 = snake_teams(seeds2)
-    match1 = build_matchups(red1, blue1, female, "比赛 1")
-    match2 = build_matchups(red2, blue2, female, "比赛 2")
+    wildcards = rest_sorted[:WILDCARD_N]
+    substitutes = rest_sorted[WILDCARD_N : WILDCARD_N + 4]
 
     # Monthly heat
     month_counts = Counter(d[5:7] for d in dates_sorted)
@@ -334,36 +317,8 @@ def main() -> None:
         }
         matrix_rows.append(row)
 
-    prizes = {
-        "first": {
-            "name": "一等奖",
-            "who": "冠军队伍（8人）",
-            "rule": "两场团体胜场合计更多的一方；若1:1则比较两场合计胜局数；仍平则该队成员全年出勤总和更高者",
-            "gift": "冠军队人均礼品（球拍配件 / 球鞋券 / 品牌周边，档位最高）",
-        },
-        "second": {
-            "name": "二等奖",
-            "who": "亚军队伍（8人）",
-            "rule": "另一队全体",
-            "gift": "亚军队人均轻量礼品（羽毛球筒 / 运动毛巾等）",
-        },
-        "third": {
-            "name": "三等奖",
-            "who": "个人 × 3",
-            "rule": "全年出勤 Top 3（数据奖，与当场胜负无关，可与队伍奖叠加）",
-            "winners": players[:3],
-            "gift": "全勤纪念奖（奖牌或定制纪念品）",
-        },
-        "sunshine": {
-            "name": "阳光普照奖",
-            "who": "所有完赛选手（含外卡）",
-            "rule": "两场中至少完赛 1 场且未无故退赛者均可领取",
-            "gift": "全员小礼物（饮料 / 能量胶 / 品牌小样等消耗品）",
-        },
-    }
-
     wildcard_rules = {
-        "scheme": "14 资格席 + 2 外卡席",
+        "scheme": f"{QUALIFIED_N} 资格席 + {WILDCARD_N} 外卡席",
         "qualified": [
             {"name": n, "attendance": attendance[n], "seed": i + 1}
             for i, n in enumerate(qualified)
@@ -373,20 +328,20 @@ def main() -> None:
                 "name": n,
                 "attendance": attendance.get(n, 0),
                 "recent": recent_att.get(n, 0),
-                "seed": 15 + i,
+                "seed": QUALIFIED_N + 1 + i,
                 "tag": "WC",
             }
             for i, n in enumerate(wildcards)
         ],
-        "open_slots": open_wc_slots,
+        "open_slots": max(0, WILDCARD_N - len(wildcards)),
         "substitutes": [
             {"name": n, "attendance": attendance[n], "recent": recent_att[n]}
             for n in substitutes
         ],
         "signup_copy": (
-            "【外卡报名】年底团体赛预留 2 个外卡名额，面向未进出勤 Top14 的球友。"
+            f"【外卡报名】预留 {WILDCARD_N} 个外卡名额，面向未进出勤 Top{QUALIFIED_N} 的球友。"
             "优先近 3 个月有出勤者；报名请在本消息下接龙，先到先得。"
-            "截止：赛前周六 12:00。完赛同样享受阳光普照奖。"
+            "截止：赛前周六 12:00。"
         ),
     }
 
@@ -413,13 +368,11 @@ def main() -> None:
         "squad": {
             "qualified": qualified,
             "wildcards": wildcards,
-            "full16": squad,
             "substitutes": substitutes,
+            "qualified_n": QUALIFIED_N,
+            "wildcard_n": WILDCARD_N,
         },
         "wildcard_rules": wildcard_rules,
-        "prizes": prizes,
-        "match1": match1,
-        "match2": match2,
         "session_conflicts": {
             str(k): sorted(v) for k, v in conflicts.items() if len(v) > 1
         },
@@ -462,7 +415,7 @@ def main() -> None:
         encoding="utf-8",
     )
     print(f"sessions={len(dates_sorted)} players={len(players)}")
-    print("Top14:", qualified)
+    print(f"Top{QUALIFIED_N}:", qualified)
     print("WC:", wildcards)
     print("Subs:", substitutes)
     print("Wrote", OUT_JSON)
