@@ -25,8 +25,21 @@ def canon_name(s: str) -> str:
     key = re.sub(r"\s+", " ", key).strip()
     key = re.sub(r"^Apple\s*", "", key, flags=re.I).strip()
     low = key.lower()
-    if low in ("tim",) or re.fullmatch(r"tim\s*huang", low):
-        return "Tim Huang"
+    # Tim Huang / TIM / 深南大盗(道) / 伟哥 → Tim
+    if (
+        low in ("tim",)
+        or re.fullmatch(r"tim\s*huang", low)
+        or key in ("深南大盗", "深南大道", "伟哥")
+        or "深南大盗" in key
+        or "深南大道" in key
+    ):
+        return "Tim"
+    # 黄超 / 超哥
+    if key in ("超哥", "黄超") or key.endswith("超哥"):
+        return "黄超"
+    # 陈 / 陈迎
+    if key in ("陈", "陈迎"):
+        return "陈迎"
     if "花花" in key:
         return "花花"
     if key.startswith("英子"):
@@ -35,7 +48,7 @@ def canon_name(s: str) -> str:
         return "敏敏"
     if "斯丘雅" in key or "丘斯雅" in key:
         return "斯丘雅"
-    if key in ("老唐", "唐力"):
+    if key in ("老唐", "唐力", "唐立"):
         return "唐立"
     if key in ("良玉",):
         return "玉良"
@@ -411,14 +424,16 @@ def main() -> None:
             str(k): sorted(v) for k, v in conflicts.items() if len(v) > 1
         },
         "alias_notes": [
-            "老唐/唐力→唐立",
-            "Tim/TiM→Tim Huang",
-            "花花🌸/Apple→花花",
-            "英子💕→英子",
-            "敏敏系列→敏敏",
-            "丘斯雅→斯丘雅",
-            "良玉→玉良",
-            "山→曾山（残缺昵称）",
+            "Tim Huang / TIM / 深南大盗 / 深南大道 / 伟哥 → Tim",
+            "超哥 / 黄超 → 黄超",
+            "陈 / 陈迎 → 陈迎",
+            "老唐 / 唐力 → 唐立",
+            "花花🌸 / Apple → 花花",
+            "英子💕 → 英子",
+            "敏敏系列 → 敏敏",
+            "丘斯雅 → 斯丘雅",
+            "良玉 → 玉良",
+            "山 → 曾山（残缺昵称）",
         ],
         "sessions": [
             {
