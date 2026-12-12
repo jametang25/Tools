@@ -117,7 +117,7 @@
         "2026-12-06",
         "2026-12-13"
       ],
-      "female_hint": false
+      "status": "资格"
     },
     {
       "name": "唐立",
@@ -167,7 +167,7 @@
         "2026-12-06",
         "2026-12-13"
       ],
-      "female_hint": false
+      "status": "资格"
     },
     {
       "name": "Tim",
@@ -213,7 +213,7 @@
         "2026-12-06",
         "2026-12-13"
       ],
-      "female_hint": false
+      "status": "资格"
     },
     {
       "name": "黄超",
@@ -253,7 +253,7 @@
         "2026-11-29",
         "2026-12-06"
       ],
-      "female_hint": false
+      "status": "资格"
     },
     {
       "name": "曾山",
@@ -291,7 +291,7 @@
         "2026-11-29",
         "2026-12-06"
       ],
-      "female_hint": false
+      "status": "资格"
     },
     {
       "name": "晶晶",
@@ -317,7 +317,7 @@
         "2026-11-22",
         "2026-12-06"
       ],
-      "female_hint": true
+      "status": "资格"
     },
     {
       "name": "玉良",
@@ -343,7 +343,7 @@
         "2026-11-08",
         "2026-11-29"
       ],
-      "female_hint": false
+      "status": "资格"
     },
     {
       "name": "花花",
@@ -361,7 +361,7 @@
         "2026-11-01",
         "2026-11-22"
       ],
-      "female_hint": true
+      "status": "资格"
     },
     {
       "name": "敏敏",
@@ -376,7 +376,7 @@
         "2026-11-01",
         "2026-11-08"
       ],
-      "female_hint": true
+      "status": "资格"
     },
     {
       "name": "窝心的愿望",
@@ -390,7 +390,7 @@
         "2026-07-19",
         "2026-10-25"
       ],
-      "female_hint": false
+      "status": "资格"
     },
     {
       "name": "林少成",
@@ -403,7 +403,7 @@
         "2026-02-01",
         "2026-05-17"
       ],
-      "female_hint": false
+      "status": "外卡"
     },
     {
       "name": "英子",
@@ -416,7 +416,7 @@
         "2026-03-22",
         "2026-09-06"
       ],
-      "female_hint": true
+      "status": "外卡"
     },
     {
       "name": "李冬",
@@ -428,7 +428,7 @@
         "2026-09-19",
         "2026-11-22"
       ],
-      "female_hint": false
+      "status": "外卡"
     },
     {
       "name": "向前进",
@@ -440,7 +440,7 @@
         "2026-08-09",
         "2026-08-16"
       ],
-      "female_hint": false
+      "status": "外卡"
     },
     {
       "name": "斯丘雅",
@@ -452,7 +452,7 @@
         "2026-02-01",
         "2026-03-08"
       ],
-      "female_hint": false
+      "status": "外卡"
     },
     {
       "name": "橙子",
@@ -464,7 +464,7 @@
         "2026-03-08",
         "2026-09-19"
       ],
-      "female_hint": true
+      "status": "外卡"
     },
     {
       "name": "过河兵",
@@ -476,7 +476,7 @@
         "2026-03-08",
         "2026-05-17"
       ],
-      "female_hint": false
+      "status": "外卡"
     },
     {
       "name": "Tiger",
@@ -487,7 +487,7 @@
       "dates": [
         "2026-02-08"
       ],
-      "female_hint": false
+      "status": "外卡"
     },
     {
       "name": "小马哥",
@@ -498,7 +498,7 @@
       "dates": [
         "2026-01-11"
       ],
-      "female_hint": false
+      "status": "外卡"
     },
     {
       "name": "强哥",
@@ -509,7 +509,7 @@
       "dates": [
         "2026-09-19"
       ],
-      "female_hint": false
+      "status": "外卡"
     },
     {
       "name": "恩感遇见",
@@ -520,7 +520,7 @@
       "dates": [
         "2026-03-08"
       ],
-      "female_hint": false
+      "status": "外卡"
     },
     {
       "name": "无.了",
@@ -531,7 +531,7 @@
       "dates": [
         "2026-01-25"
       ],
-      "female_hint": false
+      "status": "外卡"
     },
     {
       "name": "曹慧",
@@ -542,7 +542,7 @@
       "dates": [
         "2026-09-19"
       ],
-      "female_hint": true
+      "status": "外卡"
     },
     {
       "name": "欧阳",
@@ -553,7 +553,7 @@
       "dates": [
         "2026-05-17"
       ],
-      "female_hint": false
+      "status": "外卡"
     },
     {
       "name": "阿哥",
@@ -564,7 +564,7 @@
       "dates": [
         "2026-09-19"
       ],
-      "female_hint": false
+      "status": "外卡"
     },
     {
       "name": "陈小纯",
@@ -575,7 +575,7 @@
       "dates": [
         "2026-01-25"
       ],
-      "female_hint": true
+      "status": "外卡"
     },
     {
       "name": "韩",
@@ -586,7 +586,7 @@
       "dates": [
         "2026-03-22"
       ],
-      "female_hint": false
+      "status": "外卡"
     }
   ],
   "matrix": {
@@ -1989,126 +1989,148 @@
       }
     ]
   },
-  "squad": {
-    "qualified": [
-      "陈迎",
-      "唐立",
-      "Tim",
-      "黄超",
-      "曾山",
-      "晶晶",
-      "玉良",
-      "花花",
-      "敏敏",
-      "窝心的愿望"
-    ],
-    "wildcards": [
-      "李冬",
-      "林少成"
-    ],
-    "substitutes": [
-      "英子",
-      "向前进",
-      "斯丘雅",
-      "橙子"
-    ],
+  "identity": {
+    "scheme": "出勤 Top10 = 资格；其余 = 外卡",
     "qualified_n": 10,
-    "wildcard_n": 2
-  },
-  "wildcard_rules": {
-    "scheme": "10 资格席 + 2 外卡席",
     "qualified": [
       {
         "name": "陈迎",
         "attendance": 41,
-        "seed": 1
+        "rank": 1
       },
       {
         "name": "唐立",
         "attendance": 40,
-        "seed": 2
+        "rank": 2
       },
       {
         "name": "Tim",
         "attendance": 36,
-        "seed": 3
+        "rank": 3
       },
       {
         "name": "黄超",
         "attendance": 30,
-        "seed": 4
+        "rank": 4
       },
       {
         "name": "曾山",
         "attendance": 28,
-        "seed": 5
+        "rank": 5
       },
       {
         "name": "晶晶",
         "attendance": 16,
-        "seed": 6
+        "rank": 6
       },
       {
         "name": "玉良",
         "attendance": 16,
-        "seed": 7
+        "rank": 7
       },
       {
         "name": "花花",
         "attendance": 8,
-        "seed": 8
+        "rank": 8
       },
       {
         "name": "敏敏",
         "attendance": 5,
-        "seed": 9
+        "rank": 9
       },
       {
         "name": "窝心的愿望",
         "attendance": 4,
-        "seed": 10
+        "rank": 10
       }
     ],
     "wildcards": [
       {
-        "name": "李冬",
-        "attendance": 2,
-        "recent": 1,
-        "seed": 11,
-        "tag": "WC"
-      },
-      {
         "name": "林少成",
         "attendance": 3,
-        "recent": 0,
-        "seed": 12,
-        "tag": "WC"
-      }
-    ],
-    "open_slots": 0,
-    "substitutes": [
+        "rank": 11
+      },
       {
         "name": "英子",
         "attendance": 3,
-        "recent": 0
+        "rank": 12
+      },
+      {
+        "name": "李冬",
+        "attendance": 2,
+        "rank": 13
       },
       {
         "name": "向前进",
         "attendance": 2,
-        "recent": 0
+        "rank": 14
       },
       {
         "name": "斯丘雅",
         "attendance": 2,
-        "recent": 0
+        "rank": 15
       },
       {
         "name": "橙子",
         "attendance": 2,
-        "recent": 0
+        "rank": 16
+      },
+      {
+        "name": "过河兵",
+        "attendance": 2,
+        "rank": 17
+      },
+      {
+        "name": "Tiger",
+        "attendance": 1,
+        "rank": 18
+      },
+      {
+        "name": "小马哥",
+        "attendance": 1,
+        "rank": 19
+      },
+      {
+        "name": "强哥",
+        "attendance": 1,
+        "rank": 20
+      },
+      {
+        "name": "恩感遇见",
+        "attendance": 1,
+        "rank": 21
+      },
+      {
+        "name": "无.了",
+        "attendance": 1,
+        "rank": 22
+      },
+      {
+        "name": "曹慧",
+        "attendance": 1,
+        "rank": 23
+      },
+      {
+        "name": "欧阳",
+        "attendance": 1,
+        "rank": 24
+      },
+      {
+        "name": "阿哥",
+        "attendance": 1,
+        "rank": 25
+      },
+      {
+        "name": "陈小纯",
+        "attendance": 1,
+        "rank": 26
+      },
+      {
+        "name": "韩",
+        "attendance": 1,
+        "rank": 27
       }
-    ],
-    "signup_copy": "【外卡报名】预留 2 个外卡名额，面向未进出勤 Top10 的球友。优先近 3 个月有出勤者；报名请在本消息下接龙，先到先得。截止：赛前周六 12:00。"
+    ]
   },
   "session_conflicts": {
     "27": [

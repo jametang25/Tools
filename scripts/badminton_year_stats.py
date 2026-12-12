@@ -12,8 +12,6 @@ SRC = Path("/home/ubuntu/.cursor/projects/workspace/uploads/gourpchat_d018.txt")
 OUT_JSON = Path("/workspace/data/badminton_year_stats.json")
 OUT_PARSED = Path("/workspace/data/badminton_parsed.json")
 
-FEMALE_HINTS = {"晶晶", "花花", "英子", "敏敏", "曹慧", "橙子", "陈小纯"}
-
 DATE_RE = re.compile(r"【时间】\s*([0-9]{1,2})-([0-9]{1,2})")
 SESSION_RE = re.compile(r"第\s*(\d+)\s*场")
 NAME_LINE_RE = re.compile(r"^(\d+)\.\s*(.*)$")
@@ -138,90 +136,6 @@ def split_messages(text: str) -> list[tuple[int, str, str]]:
     return messages
 
 
-def snake_teams(seeds: list[str]) -> tuple[list[str], list[str]]:
-    """Standard snake: 1,4,5,8,9,12,13,16 → red; rest → blue."""
-    red_idx = {0, 3, 4, 7, 8, 11, 12, 15}
-    red, blue = [], []
-    for i, p in enumerate(seeds):
-        (red if i in red_idx else blue).append(p)
-    return red, blue
-
-
-def five_doubles_lineup(team: list[str], female: set[str]) -> list[tuple[str, str]]:
-    """8 players → 5 doubles. Everyone plays ≥1; two players play twice (决胜场).
-
-    Pairing: high+low for balance. XD-capable pairs preferred in slots 3–4.
-    """
-    t = list(team)
-    assert len(t) >= 8, f"need 8 players, got {len(t)}: {t}"
-    t = t[:8]
-    base = [(t[0], t[7]), (t[1], t[6]), (t[2], t[5]), (t[3], t[4])]
-    # Decider remix: strongest + third-high with mid partners unused together
-    decider = (t[0], t[2])
-
-    def mix_score(pair: tuple[str, str]) -> int:
-        return 1 if sum(x in female for x in pair) == 1 else 0
-
-    non = [p for p in base if mix_score(p) == 0]
-    mix = [p for p in base if mix_score(p) == 1]
-    ordered: list[tuple[str, str]] = []
-    # slots 0,1: prefer non-mix
-    for _ in range(2):
-        ordered.append(non.pop(0) if non else mix.pop(0))
-    # slots 2,3: prefer mix
-    for _ in range(2):
-        ordered.append(mix.pop(0) if mix else non.pop(0))
-    ordered.append(decider)
-    return ordered
-
-
-def build_matchups(
-    red: list[str],
-    blue: list[str],
-    female: set[str],
-    label: str,
-) -> dict:
-    ra = five_doubles_lineup(red, female)
-    ba = five_doubles_lineup(blue, female)
-
-    def doubles_label(a: str, b: str, c: str, d: str) -> str:
-        left_f = sum(x in female for x in (a, b))
-        right_f = sum(x in female for x in (c, d))
-        if left_f == 1 and right_f == 1:
-            return "混双"
-        if left_f == 2 and right_f == 2:
-            return "女双"
-        return "男双"
-
-    matches = []
-    titles = ["第1场", "第2场", "第3场", "第4场", "第5场（决胜）"]
-    for i in range(5):
-        a, b = ra[i]
-        c, d = ba[i]
-        kind = doubles_label(a, b, c, d)
-        if i in (2, 3) and kind == "男双":
-            event = "男双（原混双位）"
-        else:
-            event = kind
-        matches.append(
-            {
-                "slot": titles[i],
-                "event": event,
-                "red": f"{a} / {b}",
-                "blue": f"{c} / {d}",
-                "red_players": [a, b],
-                "blue_players": [c, d],
-            }
-        )
-    return {
-        "label": label,
-        "red": red,
-        "blue": blue,
-        "matches": matches,
-        "venue": "待定 · 建议大沙河文体 / 龙珠羽毛球馆 · 周日上午",
-    }
-
-
 def main() -> None:
     raw = SRC.read_text(encoding="utf-8")
     text = raw.replace("\xa0", " ").replace("\u2009", " ").replace("\u200b", "")
@@ -291,18 +205,15 @@ def main() -> None:
                 "guests": guest_total[p],
                 "rate": round(attendance[p] / len(dates_sorted), 3),
                 "dates": sorted(matrix[p]),
-                "female_hint": p in FEMALE_HINTS,
             }
         )
 
-    # --- Squad: Top 10 qualified + 2 wildcards (promo); no tournament/prizes ---
+    # --- Identity: Top 10 = 资格; everyone else = 外卡 ---
     QUALIFIED_N = 10
-    WILDCARD_N = 2
     qualified = players[:QUALIFIED_N]
-    rest = players[QUALIFIED_N:]
-    rest_sorted = sorted(rest, key=lambda p: (-recent_att[p], -attendance[p], p))
-    wildcards = rest_sorted[:WILDCARD_N]
-    substitutes = rest_sorted[WILDCARD_N : WILDCARD_N + 4]
+    wildcards = players[QUALIFIED_N:]
+    for row in player_rows:
+        row["status"] = "资格" if row["name"] in qualified else "外卡"
 
     # Monthly heat
     month_counts = Counter(d[5:7] for d in dates_sorted)
@@ -316,34 +227,6 @@ def main() -> None:
             "cells": {d: (d in matrix[p]) for d in dates_sorted},
         }
         matrix_rows.append(row)
-
-    wildcard_rules = {
-        "scheme": f"{QUALIFIED_N} 资格席 + {WILDCARD_N} 外卡席",
-        "qualified": [
-            {"name": n, "attendance": attendance[n], "seed": i + 1}
-            for i, n in enumerate(qualified)
-        ],
-        "wildcards": [
-            {
-                "name": n,
-                "attendance": attendance.get(n, 0),
-                "recent": recent_att.get(n, 0),
-                "seed": QUALIFIED_N + 1 + i,
-                "tag": "WC",
-            }
-            for i, n in enumerate(wildcards)
-        ],
-        "open_slots": max(0, WILDCARD_N - len(wildcards)),
-        "substitutes": [
-            {"name": n, "attendance": attendance[n], "recent": recent_att[n]}
-            for n in substitutes
-        ],
-        "signup_copy": (
-            f"【外卡报名】预留 {WILDCARD_N} 个外卡名额，面向未进出勤 Top{QUALIFIED_N} 的球友。"
-            "优先近 3 个月有出勤者；报名请在本消息下接龙，先到先得。"
-            "截止：赛前周六 12:00。"
-        ),
-    }
 
     payload = {
         "group": "高手羽毛球",
@@ -365,14 +248,18 @@ def main() -> None:
                 for r in matrix_rows
             ],
         },
-        "squad": {
-            "qualified": qualified,
-            "wildcards": wildcards,
-            "substitutes": substitutes,
+        "identity": {
+            "scheme": f"出勤 Top{QUALIFIED_N} = 资格；其余 = 外卡",
             "qualified_n": QUALIFIED_N,
-            "wildcard_n": WILDCARD_N,
+            "qualified": [
+                {"name": n, "attendance": attendance[n], "rank": i + 1}
+                for i, n in enumerate(qualified)
+            ],
+            "wildcards": [
+                {"name": n, "attendance": attendance[n], "rank": QUALIFIED_N + i + 1}
+                for i, n in enumerate(wildcards)
+            ],
         },
-        "wildcard_rules": wildcard_rules,
         "session_conflicts": {
             str(k): sorted(v) for k, v in conflicts.items() if len(v) > 1
         },
@@ -415,9 +302,8 @@ def main() -> None:
         encoding="utf-8",
     )
     print(f"sessions={len(dates_sorted)} players={len(players)}")
-    print(f"Top{QUALIFIED_N}:", qualified)
-    print("WC:", wildcards)
-    print("Subs:", substitutes)
+    print(f"资格 Top{QUALIFIED_N}:", qualified)
+    print(f"外卡 ({len(wildcards)}):", wildcards)
     print("Wrote", OUT_JSON)
 
 
