@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="高手羽毛球 2026 年度出勤统计：按打球日期去重，资格 Top10 / 外卡"
+    />
+    <title>高手羽毛球 · 2026 年度出勤统计</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Noto+Serif+SC:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"></div>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">高手羽毛球群 · 接龙最终名单</p>
+        <h1>2026 年度出勤统计</h1>
+        <p class="lede">
+          按实际打球日期去重（不以场次号为准），同人多昵称已合并。出勤 Top10 为
+          <strong>资格</strong>，其余为 <strong>外卡</strong>。
+        </p>
+      </header>
+
+      <section class="stats" id="stats" aria-label="总览指标"></section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>月度场次</h2>
+          <p class="hint">Source: 接龙最终名单 · 2026</p>
+        </div>
+        <div class="month-bars" id="months"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>全年出勤榜</h2>
+          <p class="hint">身份仅两种：资格（Top10）/ 外卡</p>
+        </div>
+        <div class="table-wrap">
+          <table class="rank-table" id="rank-table">
+            <thead>
+              <tr>
+                <th>排名</th>
+                <th>球员</th>
+                <th>出勤</th>
+                <th>出勤率</th>
+                <th>近3月</th>
+                <th>带嘉宾</th>
+                <th>身份</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>人员 × 日期出勤矩阵</h2>
+          <p class="hint">● = 该日最终名单有出勤；可横向滑动</p>
+        </div>
+        <div class="table-wrap matrix-wrap">
+          <table class="matrix-table" id="matrix-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>昵称合并</h2>
+        </div>
+        <ul class="alias-list" id="aliases"></ul>
+        <p class="footnote" id="footnote"></p>
+      </section>
+
+      <footer class="foot">
+        <p>高手羽毛球 · 数据来自群接龙导出 · 仅供球友查阅</p>
+      </footer>
+    </main>
+    <script src="./data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

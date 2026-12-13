@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Parse 高手羽毛球 WeChat relay export → attendance, squad, schedules."""
+
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+SRC = Path("/home/ubuntu/.cursor/projects/workspace/uploads/gourpchat_d018.txt")
+OUT_JSON = Path("/workspace/data/badminton_year_stats.json")
+OUT_PARSED = Path("/workspace/data/badminton_parsed.json")
+
+DATE_RE = re.compile(r"【时间】\s*([0-9]{1,2})-([0-9]{1,2})")
+SESSION_RE = re.compile(r"第\s*(\d+)\s*场")
+NAME_LINE_RE = re.compile(r"^(\d+)\.\s*(.*)$")
+
+
+def canon_name(s: str) -> str:
+    t = re.sub(r"\s+", " ", s).strip()
+    key = re.sub(r"[🌸💕💖🌟🏸❤❤️️\u200d♀♂️🔔]+", "", t)
+    key = re.sub(r"\s+", " ", key).strip()
+    key = re.sub(r"^Apple\s*", "", key, flags=re.I).strip()
+    low = key.lower()
+    # Tim Huang / TIM / 深南大盗(道) / 伟哥 → Tim
+    if (
+        low in ("tim",)
+        or re.fullmatch(r"tim\s*huang", low)
+        or key in ("深南大盗", "深南大道", "伟哥")
+        or "深南大盗" in key
+        or "深南大道" in key
+    ):
+        return "Tim"
+    # 黄超 / 超哥
+    if key in ("超哥", "黄超") or key.endswith("超哥"):
+        return "黄超"
+    # 陈 / 陈迎
+    if key in ("陈", "陈迎"):
+        return "陈迎"
+    if "花花" in key:
+        return "花花"
+    if key.startswith("英子"):
+        return "英子"
+    if key.startswith("敏敏"):
+        return "敏敏"
+    if "斯丘雅" in key or "丘斯雅" in key:
+        return "斯丘雅"
+    if key in ("老唐", "唐力", "唐立"):
+        return "唐立"
+    if key in ("良玉",):
+        return "玉良"
+    if key == "山":
+        return "曾山"
+    return key
+
+
+def parse_entry(raw: str) -> tuple[str | None, int]:
+    s = raw.strip()
+    if not s:
+        return None, 0
+    guests = 0
+    # +1 / ＋1 / 加 1 / 加1
+    m = re.search(r"(?:[+＋]|加)\s*(\d+)\s*$", s)
+    if m:
+        guests = int(m.group(1))
+        s = s[: m.start()].strip()
+    if not s or s in {".", "-", "—"}:
+        return None, guests
+    return canon_name(s), guests
+
+
+def extract_names(body: str) -> tuple[list[str], dict[str, int]]:
+    lists: list[tuple[list[str], Counter]] = []
+    current: list[str] = []
+    current_guests: Counter = Counter()
+    prev_num: int | None = None
+
+    def flush():
+        nonlocal current, current_guests, prev_num
+        if current:
+            lists.append((current, current_guests))
+        current = []
+        current_guests = Counter()
+        prev_num = None
+
+    for line in body.splitlines():
+        line = line.strip()
+        m = NAME_LINE_RE.match(line)
+        if m:
+            num = int(m.group(1))
+            if num == 1 and current and prev_num is not None:
+                flush()
+                current = []
+                current_guests = Counter()
+            prev_num = num
+            name, guests = parse_entry(m.group(2))
+            if name:
+                if name not in current:
+                    current.append(name)
+                if guests:
+                    current_guests[name] += guests
+        else:
+            if current and (
+                line.startswith("【")
+                or line.startswith("#")
+                or (line.endswith(":") and len(line) < 40)
+            ):
+                flush()
+    flush()
+    if not lists:
+        return [], {}
+    best_names, best_guests = max(lists, key=lambda x: len(x[0]))
+    return best_names, dict(best_guests)
+
+
+def split_messages(text: str) -> list[tuple[int, str, str]]:
+    lines = text.splitlines()
+    starts: list[int] = []
+    for i, line in enumerate(lines):
+        if (
+            re.match(r"^.+:\s*$", line)
+            and not line.strip().startswith("#")
+            and "【" not in line
+            and not re.match(r"^\d+\.", line.strip())
+        ):
+            name = line.rsplit(":", 1)[0].strip()
+            if name and len(name) < 40 and not name.startswith("【"):
+                starts.append(i)
+    messages = []
+    for idx, start in enumerate(starts):
+        end = starts[idx + 1] if idx + 1 < len(starts) else len(lines)
+        body = "\n".join(lines[start + 1 : end]).strip()
+        speaker = lines[start].rsplit(":", 1)[0].strip()
+        messages.append((start, speaker, body))
+    return messages
+
+
+def main() -> None:
+    raw = SRC.read_text(encoding="utf-8")
+    text = raw.replace("\xa0", " ").replace("\u2009", " ").replace("\u200b", "")
+    messages = split_messages(text)
+
+    by_date: dict[str, dict] = {}
+    conflicts: dict[int, set[str]] = defaultdict(set)
+
+    for order, (_start, speaker, body) in enumerate(messages):
+        if "【时间】" not in body:
+            continue
+        dm = DATE_RE.search(body)
+        if not dm:
+            continue
+        month, day = int(dm.group(1)), int(dm.group(2))
+        date_key = f"2026-{month:02d}-{day:02d}"
+        sm = SESSION_RE.search(body)
+        sess = int(sm.group(1)) if sm else None
+        if sess is not None:
+            conflicts[sess].add(date_key)
+        names, guests = extract_names(body)
+        rec = {
+            "order": order,
+            "date": date_key,
+            "session": sess,
+            "names": names,
+            "count": len(names),
+            "guests": guests,
+            "speaker": speaker,
+        }
+        prev = by_date.get(date_key)
+        if prev is None or rec["count"] > prev["count"] or (
+            rec["count"] == prev["count"] and rec["order"] < prev["order"]
+        ):
+            by_date[date_key] = rec
+
+    empty_dates = sorted(d for d, r in by_date.items() if r["count"] == 0)
+    valid = {d: r for d, r in by_date.items() if r["count"] >= 1}
+    dates_sorted = sorted(valid)
+
+    attendance: Counter = Counter()
+    guest_total: Counter = Counter()
+    recent_att: Counter = Counter()
+    matrix: dict[str, set[str]] = defaultdict(set)
+    recent_cut = "2026-10-01"
+
+    for d, r in valid.items():
+        for n in r["names"]:
+            attendance[n] += 1
+            matrix[n].add(d)
+            if d >= recent_cut:
+                recent_att[n] += 1
+        for n, g in r["guests"].items():
+            guest_total[n] += g
+
+    players = sorted(
+        attendance.keys(),
+        key=lambda p: (-attendance[p], -recent_att[p], p),
+    )
+    player_rows = []
+    for p in players:
+        player_rows.append(
+            {
+                "name": p,
+                "attendance": attendance[p],
+                "recent": recent_att[p],
+                "guests": guest_total[p],
+                "rate": round(attendance[p] / len(dates_sorted), 3),
+                "dates": sorted(matrix[p]),
+            }
+        )
+
+    # --- Identity: Top 10 = 资格; everyone else = 外卡 ---
+    QUALIFIED_N = 10
+    qualified = players[:QUALIFIED_N]
+    wildcards = players[QUALIFIED_N:]
+    for row in player_rows:
+        row["status"] = "资格" if row["name"] in qualified else "外卡"
+
+    # Monthly heat
+    month_counts = Counter(d[5:7] for d in dates_sorted)
+
+    # Matrix rows for canvas: players by attendance, dates as columns
+    matrix_rows = []
+    for p in players:
+        row = {
+            "name": p,
+            "total": attendance[p],
+            "cells": {d: (d in matrix[p]) for d in dates_sorted},
+        }
+        matrix_rows.append(row)
+
+    payload = {
+        "group": "高手羽毛球",
+        "year": 2026,
+        "total_sessions": len(dates_sorted),
+        "total_players": len(players),
+        "empty_dates": empty_dates,
+        "dates": dates_sorted,
+        "month_counts": dict(sorted(month_counts.items())),
+        "players": player_rows,
+        "matrix": {
+            "dates": dates_sorted,
+            "rows": [
+                {
+                    "name": r["name"],
+                    "total": r["total"],
+                    "marks": ["●" if r["cells"][d] else "" for d in dates_sorted],
+                }
+                for r in matrix_rows
+            ],
+        },
+        "identity": {
+            "scheme": f"出勤 Top{QUALIFIED_N} = 资格；其余 = 外卡",
+            "qualified_n": QUALIFIED_N,
+            "qualified": [
+                {"name": n, "attendance": attendance[n], "rank": i + 1}
+                for i, n in enumerate(qualified)
+            ],
+            "wildcards": [
+                {"name": n, "attendance": attendance[n], "rank": QUALIFIED_N + i + 1}
+                for i, n in enumerate(wildcards)
+            ],
+        },
+        "session_conflicts": {
+            str(k): sorted(v) for k, v in conflicts.items() if len(v) > 1
+        },
+        "alias_notes": [
+            "Tim Huang / TIM / 深南大盗 / 深南大道 / 伟哥 → Tim",
+            "超哥 / 黄超 → 黄超",
+            "陈 / 陈迎 → 陈迎",
+            "老唐 / 唐力 → 唐立",
+            "花花🌸 / Apple → 花花",
+            "英子💕 → 英子",
+            "敏敏系列 → 敏敏",
+            "丘斯雅 → 斯丘雅",
+            "良玉 → 玉良",
+            "山 → 曾山（残缺昵称）",
+        ],
+        "sessions": [
+            {
+                "date": d,
+                "session_label": valid[d]["session"],
+                "names": valid[d]["names"],
+                "count": valid[d]["count"],
+            }
+            for d in dates_sorted
+        ],
+    }
+
+    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    OUT_JSON.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    OUT_PARSED.write_text(
+        json.dumps(
+            {
+                "total_sessions": payload["total_sessions"],
+                "players": player_rows,
+                "session_conflicts": payload["session_conflicts"],
+                "empty_dates": empty_dates,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    print(f"sessions={len(dates_sorted)} players={len(players)}")
+    print(f"资格 Top{QUALIFIED_N}:", qualified)
+    print(f"外卡 ({len(wildcards)}):", wildcards)
+    print("Wrote", OUT_JSON)
+
+
+if __name__ == "__main__":
+    main()
